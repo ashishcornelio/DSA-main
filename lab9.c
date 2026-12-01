@@ -1,203 +1,190 @@
-// lDevelop a menu driven Program in C for the following operations on Doubly Linked List (DLL) of  Employee Data with the fields: SSN, Name, Dept, Designation, Sal, PhNo etc
-// a. Create a DLL of N Employees Data by using end insertion.
-// b. Display the status of DLL and count the number of nodes in it
-// c. Perform Insertion and Deletion at End of DLL
-// d. Perform Insertion and Deletion at Front of DLL
-// e. Exit
+// Develop a menu driven Program in C for the following operations on Binary Search Tree   
+// (BST) of Integers. 
+// a. Crea.te a BST of N Integers 
+// b. Traverse the BST in Inorder, Preorder and Post Order 
+// c. Search the BST for a given element (KEY) and report the appropriate message 
+// d. Exit
+
+
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+
+// Structure of a BST node
 struct node
 {
-    char ssn[20], name[30], dept[20], designation[30];
-    float sal;
-    char phno[15];
-    struct node *prev, *next;
+    int data;
+    struct node *left;
+    struct node *right;
 };
-typedef struct node *NODE;
 
-NODE first = NULL;
-// Function to create a new employee node
-NODE getnode()
+// Function to create a new node
+struct node *createNode(int value)
 {
-    NODE newnode;
-    newnode = (NODE)malloc(sizeof(struct node));
-    if (newnode == NULL)
-    {
-        printf("Memory allocation failed\n");
-        exit(0);
-    }
-    printf("Enter SSN: ");
-    scanf("%19s", newnode->ssn);
-    printf("Enter Name: ");
-    scanf(" %29[^\n]", newnode->name);
-    printf("Enter Department: ");
-    scanf("%19s", newnode->dept);
-    printf("Enter Designation: ");
-    scanf(" %29[^\n]", newnode->designation);
-    printf("Enter Salary: ");
-    scanf("%f", &newnode->sal);
-    printf("Enter Phone Number: ");
-    scanf("%14s", newnode->phno);
-    newnode->prev = NULL;
-    newnode->next = NULL;
-    return newnode;
+    struct node *newNode;
+
+    newNode = (struct node *)malloc(sizeof(struct node));
+
+    newNode->data = value;
+    newNode->left = NULL;
+    newNode->right = NULL;
+
+    return newNode;
 }
-// Insert at the end
-NODE insert_end()
+
+// Function to insert an element into BST
+struct node *insert(struct node *root, int value)
 {
-    NODE newnode, cur;
-    newnode = getnode();
-    if (first == NULL)
-        return newnode;
-    cur = first;
-    while (cur->next != NULL)
-        cur = cur->next;
-    cur->next = newnode;
-    newnode->prev = cur;
-    return first;
+    if (root == NULL)
+        return createNode(value);
+
+    if (value < root->data)
+        root->left = insert(root->left, value);
+
+    else if (value > root->data)
+        root->right = insert(root->right, value);
+
+    return root;
 }
-// Insert at the front
-NODE insert_front()
+
+// Inorder Traversal
+void inorder(struct node *root)
 {
-    NODE newnode;
-    newnode = getnode();
-    if (first == NULL)
-        return newnode;
-    newnode->next = first;
-    first->prev = newnode;
-    first = newnode;
-    return first;
+    if (root != NULL)
+    {
+        inorder(root->left);
+        printf("%d ", root->data);
+        inorder(root->right);
+    }
 }
-// Delete at the end
-NODE delete_end()
+
+// Preorder Traversal
+void preorder(struct node *root)
 {
-    NODE cur;
-    if (first == NULL)
+    if (root != NULL)
     {
-        printf("DLL is empty\n");
-        return first;
+        printf("%d ", root->data);
+        preorder(root->left);
+        preorder(root->right);
     }
-    if (first->next == NULL)
-    {
-        printf("Deleted Employee: %s\n", first->name);
-        free(first);
-        return NULL;
-    }
-    cur = first;
-    while (cur->next != NULL)
-    {
-        cur = cur->next;
-    }
-    printf("Deleted Employee: %s\n", cur->name);
-    cur->prev->next = NULL;
-    free(cur);
-    return first;
 }
-// Delete at the front
-NODE delete_front()
+
+// Postorder Traversal
+void postorder(struct node *root)
 {
-    NODE cur;
-    if (first == NULL)
+    if (root != NULL)
     {
-        printf("DLL is empty\n");
-        return first;
+        postorder(root->left);
+        postorder(root->right);
+        printf("%d ", root->data);
     }
-    cur = first;
-    if (first->next == NULL)
-    {
-        printf("Deleted Employee: %s\n", cur->name);
-        free(cur);
-        return NULL;
-    }
-    first = first->next;
-    first->prev = NULL;
-    printf("Deleted Employee: %s\n", cur->name);
-    free(cur);
-    return first;
 }
-// Display DLL and count nodes
-void display()
+
+// Function to search an element
+struct node *search(struct node *root, int key)
 {
-    NODE cur;
-    int count = 0;
-    if (first == NULL)
-    {
-        printf("DLL is empty\n");
-        printf("Number of employees = 0\n");
-        return;
-    }
-    cur = first;
-    printf("\nEmployee Details:\n");
-    while (cur != NULL)
-    {
-        printf("\nSSN : %s", cur->ssn);
-        printf("\nName : %s", cur->name);
-        printf("\nDepartment : %s", cur->dept);
-        printf("\nDesignation : %s", cur->designation);
-        printf("\nSalary : %.2f", cur->sal);
-        printf("\nPhone Number: %s\n", cur->phno);
-        count++;
-        cur = cur->next;
-    }
-    printf("\nNumber of employees = %d\n", count);
+    if (root == NULL || root->data == key)
+        return root;
+
+    if (key < root->data)
+        return search(root->left, key);
+
+    return search(root->right, key);
 }
-// Main function
+
+// Main Function
 int main()
 {
-    int choice, n, i;
+    struct node *root = NULL;
+    struct node *result;
+    int choice, n, value, key, i;
 
     while (1)
     {
-        printf("\n----- DOUBLY LINKED LIST OPERATIONS -----\n");
-        printf("1. Create DLL using End Insertion\n");
-        printf("2. Display DLL and Count Nodes\n");
-        printf("3. Insert at End\n");
-        printf("4. Delete at End\n");
-        printf("5. Insert at Front\n");
-        printf("6. Delete at Front\n");
-        printf("7. Exit\n");
-        printf("Enter your choice: ");
+        printf("\n\n--- BINARY SEARCH TREE MENU ---");
+        printf("\n1. Create BST");
+        printf("\n2. Inorder Traversal");
+        printf("\n3. Preorder Traversal");
+        printf("\n4. Postorder Traversal");
+        printf("\n5. Search an Element");
+        printf("\n6. Exit");
+
+        printf("\nEnter your choice: ");
         scanf("%d", &choice);
+
         switch (choice)
         {
-        case 1:
-            printf("Enter number of employees: ");
-            scanf("%d", &n);
-            if (n <= 0)
-            {
-                printf("Enter a valid number\n");
+            case 1:
+                root = NULL;
+
+                printf("Enter the number of elements: ");
+                scanf("%d", &n);
+
+                printf("Enter %d integers:\n", n);
+
+                for (i = 0; i < n; i++)
+                {
+                    scanf("%d", &value);
+                    root = insert(root, value);
+                }
+
+                printf("BST created successfully.");
                 break;
-            }
-            for (i = 0; i < n; i++)
-            {
 
-                printf("\nEnter details of Employee %d:\n", i + 1);
-                first = insert_end();
-            }
-            break;
-        case 2:
-            display();
-            break;
-        case 3:
-            first = insert_end();
-            break;
-        case 4:
-            first = delete_end();
-            break;
-        case 5:
-            first = insert_front();
-            break;
-        case 6:
-            first = delete_front();
-            break;
-        case 7:
+            case 2:
+                if (root == NULL)
+                    printf("BST is empty.");
+                else
+                {
+                    printf("Inorder Traversal: ");
+                    inorder(root);
+                }
+                break;
 
-            printf("Exiting the program...\n");
-            return 0;
-        default:
-            printf("Invalid choice! Try again.\n");
-        } 
+            case 3:
+                if (root == NULL)
+                    printf("BST is empty.");
+                else
+                {
+                    printf("Preorder Traversal: ");
+                    preorder(root);
+                }
+                break;
+
+            case 4:
+                if (root == NULL)
+                    printf("BST is empty.");
+                else
+                {
+                    printf("Postorder Traversal: ");
+                    postorder(root);
+                }
+                break;
+
+            case 5:
+                printf("Enter the element to search: ");
+                scanf("%d", &key);
+
+                result = search(root, key);
+
+                if (result != NULL)
+                    printf("%d is found in the BST.", key);
+                else
+                    printf("%d is not found in the BST.", key);
+
+                break;
+
+            case 6:
+                printf("Exiting the program...");
+                exit(0);
+
+            default:
+                printf("Invalid choice! Please try again.");
+        }
     }
+
     return 0;
 }
+
+
+
+
