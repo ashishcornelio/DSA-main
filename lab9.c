@@ -1,15 +1,23 @@
-// Develop a menu driven Program in C for the following operations on Binary Search Tree   
-// (BST) of Integers. 
-// a. Crea.te a BST of N Integers 
-// b. Traverse the BST in Inorder, Preorder and Post Order 
-// c. Search the BST for a given element (KEY) and report the appropriate message 
-// d. Exit
+// Develop a Program in C for the following:
+// a. Create a Binary Tree by inserting integer elements entered by the user in level 
+// order.
+// b. Implement the following functions:
+// i. createTree() – Create a binary tree using dynamic memory allocation.
+// ii. preorder() – Display the elements using Preorder Traversal.
+// iii. inorder() – Display the elements using Inorder Traversal.
+// iv. postorder() – Display the elements using Postorder Traversal.
+// c. Provide a menu-driven interface with the following options:
+// I. Create Binary Tree 
+// II. Display Preorder Traversal 
+// III. Display Inorder Traversal 
+// IV. Display Postorder Traversal
+// V. Exit
+
 
 
 #include <stdio.h>
 #include <stdlib.h>
 
-// Structure of a BST node
 struct node
 {
     int data;
@@ -17,44 +25,59 @@ struct node
     struct node *right;
 };
 
-// Function to create a new node
-struct node *createNode(int value)
+struct node *root = NULL;
+
+// Function to create a binary tree
+void createTree()
 {
-    struct node *newNode;
+    struct node *newnode, *queue[100];
+    int data, front = 0, rear = -1;
 
-    newNode = (struct node *)malloc(sizeof(struct node));
+    printf("Enter root element: ");
+    scanf("%d", &data);
 
-    newNode->data = value;
-    newNode->left = NULL;
-    newNode->right = NULL;
+    root = (struct node *)malloc(sizeof(struct node));
 
-    return newNode;
-}
+    root->data = data;
+    root->left = NULL;
+    root->right = NULL;
 
-// Function to insert an element into BST
-struct node *insert(struct node *root, int value)
-{
-    if (root == NULL)
-        return createNode(value);
+    queue[++rear] = root;
 
-    if (value < root->data)
-        root->left = insert(root->left, value);
-
-    else if (value > root->data)
-        root->right = insert(root->right, value);
-
-    return root;
-}
-
-// Inorder Traversal
-void inorder(struct node *root)
-{
-    if (root != NULL)
+    while (front <= rear)
     {
-        inorder(root->left);
-        printf("%d ", root->data);
-        inorder(root->right);
+        struct node *temp = queue[front++];
+
+        printf("Enter left child of %d (-1 for no child): ", temp->data);
+        scanf("%d", &data);
+
+        if (data != -1)
+        {
+            newnode = (struct node *)malloc(sizeof(struct node));
+            newnode->data = data;
+            newnode->left = NULL;
+            newnode->right = NULL;
+
+            temp->left = newnode;
+            queue[++rear] = newnode;
+        }
+
+        printf("Enter right child of %d (-1 for no child): ", temp->data);
+        scanf("%d", &data);
+
+        if (data != -1)
+        {
+            newnode = (struct node *)malloc(sizeof(struct node));
+            newnode->data = data;
+            newnode->left = NULL;
+            newnode->right = NULL;
+
+            temp->right = newnode;
+            queue[++rear] = newnode;
+        }
     }
+
+    printf("Binary Tree created successfully\n");
 }
 
 // Preorder Traversal
@@ -65,6 +88,17 @@ void preorder(struct node *root)
         printf("%d ", root->data);
         preorder(root->left);
         preorder(root->right);
+    }
+}
+
+// Inorder Traversal
+void inorder(struct node *root)
+{
+    if (root != NULL)
+    {
+        inorder(root->left);
+        printf("%d ", root->data);
+        inorder(root->right);
     }
 }
 
@@ -79,70 +113,32 @@ void postorder(struct node *root)
     }
 }
 
-// Function to search an element
-struct node *search(struct node *root, int key)
-{
-    if (root == NULL || root->data == key)
-        return root;
-
-    if (key < root->data)
-        return search(root->left, key);
-
-    return search(root->right, key);
-}
-
-// Main Function
+// Main function
 int main()
 {
-    struct node *root = NULL;
-    struct node *result;
-    int choice, n, value, key, i;
+    int choice;
 
     while (1)
     {
-        printf("\n\n--- BINARY SEARCH TREE MENU ---");
-        printf("\n1. Create BST");
-        printf("\n2. Inorder Traversal");
-        printf("\n3. Preorder Traversal");
-        printf("\n4. Postorder Traversal");
-        printf("\n5. Search an Element");
-        printf("\n6. Exit");
+        printf("\n\n--- BINARY TREE OPERATIONS ---\n");
+        printf("1. Create Binary Tree\n");
+        printf("2. Display Preorder Traversal\n");
+        printf("3. Display Inorder Traversal\n");
+        printf("4. Display Postorder Traversal\n");
+        printf("5. Exit\n");
 
-        printf("\nEnter your choice: ");
+        printf("Enter your choice: ");
         scanf("%d", &choice);
 
         switch (choice)
         {
             case 1:
-                root = NULL;
-
-                printf("Enter the number of elements: ");
-                scanf("%d", &n);
-
-                printf("Enter %d integers:\n", n);
-
-                for (i = 0; i < n; i++)
-                {
-                    scanf("%d", &value);
-                    root = insert(root, value);
-                }
-
-                printf("BST created successfully.");
+                createTree();
                 break;
 
             case 2:
                 if (root == NULL)
-                    printf("BST is empty.");
-                else
-                {
-                    printf("Inorder Traversal: ");
-                    inorder(root);
-                }
-                break;
-
-            case 3:
-                if (root == NULL)
-                    printf("BST is empty.");
+                    printf("Tree is empty\n");
                 else
                 {
                     printf("Preorder Traversal: ");
@@ -150,9 +146,19 @@ int main()
                 }
                 break;
 
+            case 3:
+                if (root == NULL)
+                    printf("Tree is empty\n");
+                else
+                {
+                    printf("Inorder Traversal: ");
+                    inorder(root);
+                }
+                break;
+
             case 4:
                 if (root == NULL)
-                    printf("BST is empty.");
+                    printf("Tree is empty\n");
                 else
                 {
                     printf("Postorder Traversal: ");
@@ -161,24 +167,10 @@ int main()
                 break;
 
             case 5:
-                printf("Enter the element to search: ");
-                scanf("%d", &key);
-
-                result = search(root, key);
-
-                if (result != NULL)
-                    printf("%d is found in the BST.", key);
-                else
-                    printf("%d is not found in the BST.", key);
-
-                break;
-
-            case 6:
-                printf("Exiting the program...");
                 exit(0);
 
             default:
-                printf("Invalid choice! Please try again.");
+                printf("Invalid choice\n");
         }
     }
 
@@ -187,4 +179,61 @@ int main()
 
 
 
+//output:
+// --- BINARY TREE OPERATIONS ---
+// 1. Create Binary Tree
+// 2. Display Preorder Traversal
+// 3. Display Inorder Traversal
+// 4. Display Postorder Traversal
+// 5. Exit
+// Enter your choice: 1
+// Enter root element: 10
+// Enter left child of 10 (-1 for no child): 20
+// Enter right child of 10 (-1 for no child): 30
+// Enter left child of 20 (-1 for no child): 40
+// Enter right child of 20 (-1 for no child): 50
+// Enter left child of 30 (-1 for no child): 60
+// Enter right child of 30 (-1 for no child): -1
+// Enter left child of 40 (-1 for no child): -1
+// Enter right child of 40 (-1 for no child): -1
+// Enter left child of 50 (-1 for no child): -1
+// Enter right child of 50 (-1 for no child): -1
+// Enter left child of 60 (-1 for no child): -1
+// Enter right child of 60 (-1 for no child): -1
+// Binary Tree created successfully
 
+
+// --- BINARY TREE OPERATIONS ---
+// 1. Create Binary Tree
+// 2. Display Preorder Traversal
+// 3. Display Inorder Traversal
+// 4. Display Postorder Traversal
+// 5. Exit
+// Enter your choice: 2
+// Preorder Traversal: 10 20 40 50 30 60 
+
+// --- BINARY TREE OPERATIONS ---
+// 1. Create Binary Tree
+// 2. Display Preorder Traversal
+// 3. Display Inorder Traversal
+// 4. Display Postorder Traversal
+// 5. Exit
+// Enter your choice: 3
+// Inorder Traversal: 40 20 50 10 60 30 
+
+// --- BINARY TREE OPERATIONS ---
+// 1. Create Binary Tree
+// 2. Display Preorder Traversal
+// 3. Display Inorder Traversal
+// 4. Display Postorder Traversal
+// 5. Exit
+// Enter your choice: 4
+// Postorder Traversal: 40 50 20 60 30 10 
+
+// --- BINARY TREE OPERATIONS ---
+// 1. Create Binary Tree
+// 2. Display Preorder Traversal
+// 3. Display Inorder Traversal
+// 4. Display Postorder Traversal
+// 5. Exit
+// Enter your choice: 5
